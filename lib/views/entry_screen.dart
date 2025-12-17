@@ -189,7 +189,7 @@ class _EntryScreenState extends State<EntryScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyles.siemreap(
                   context,
-                  fontSize: 4,
+                  fontSize: 12,
                   color: TheColors.gray,
                 ),
               ),

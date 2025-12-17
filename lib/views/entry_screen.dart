@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 import 'package:flutter_application_11/core/theme/constants/the_colors.dart';
 import 'package:flutter_application_11/core/theme/custom_theme/text_styles.dart';
-import 'package:flutter_application_11/services/telegram_service.dart';
 import 'package:flutter_application_11/shared/widgets/app_bar.dart';
+import 'package:flutter_application_11/utils/sqlite_utils.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:path_provider/path_provider.dart';
 
 class EntryScreen extends StatefulWidget {
   @override
@@ -17,12 +18,13 @@ class EntryScreen extends StatefulWidget {
 class _EntryScreenState extends State<EntryScreen> {
   CameraController? _cameraController;
   List<CameraDescription>? _cameras;
-  String? _fileId;
+  int? _vehicleId;
   String? _qrData;
-  bool _isUploading = false;
+  bool _isProcessing = false;
   bool _isCameraInitialized = false;
   int _maxRetries = 3;
   int _retryCount = 0;
+  final DBHelper dbHelper = DBHelper();
 
   @override
   void initState() {
@@ -34,7 +36,6 @@ class _EntryScreenState extends State<EntryScreen> {
 
   Future<void> _initializeCamera() async {
     try {
-      // Check camera permission
       final cameraStatus = await Permission.camera.status;
       if (!cameraStatus.isGranted) {
         final requested = await Permission.camera.request();
@@ -46,34 +47,30 @@ class _EntryScreenState extends State<EntryScreen> {
         }
       }
 
-      // Get available cameras
       _cameras = await availableCameras();
       if (_cameras == null || _cameras!.isEmpty) {
         throw Exception('No cameras available');
       }
 
-      // Use back camera
       final backCamera = _cameras!.firstWhere(
         (camera) => camera.lensDirection == CameraLensDirection.back,
         orElse: () => _cameras!.first,
       );
 
-      // Initialize camera controller with LIMITED resolution
       _cameraController = CameraController(
         backCamera,
-        ResolutionPreset.medium, // Changed from high to medium
-        enableAudio: false, // Disable audio to save resources
+        ResolutionPreset.medium,
+        enableAudio: false,
         imageFormatGroup: ImageFormatGroup.jpeg,
       );
 
       await _cameraController!.initialize();
-      
+
       setState(() {
         _isCameraInitialized = true;
       });
-      
+
       print('✅ Camera initialized successfully');
-      
     } catch (e) {
       print('❌ Camera initialization error: $e');
       _retryCamera();
@@ -94,67 +91,82 @@ class _EntryScreenState extends State<EntryScreen> {
     }
   }
 
-  Future<void> _captureAndUpload() async {
+  Future<String> _saveImageToLocalStorage(File imageFile) async {
+    final appDir = await getApplicationDocumentsDirectory();
+    final fileName = 'entry_${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final savedImage = File('${appDir.path}/$fileName');
+
+    await imageFile.copy(savedImage.path);
+    return savedImage.path;
+  }
+
+  Future<void> _captureAndSave() async {
     if (!_isCameraInitialized || _cameraController == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Camera not ready')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Camera not ready')));
       return;
     }
 
     try {
-      setState(() => _isUploading = true);
-      
+      setState(() => _isProcessing = true);
+
       // Pause camera preview before capture
       await _cameraController!.pausePreview();
-      
+
       // 1. Capture image
       final image = await _cameraController!.takePicture();
-      print('📸 Image captured: ${image.path}');
-      
+
       // Resume preview quickly
       await _cameraController!.resumePreview();
-      
-      // 2. Upload to Telegram and get FILE_ID
-      final fileId = await TelegramService.uploadImageToTelegram(
-        File(image.path),
-      );
-      
-      // 3. Generate QR with FILE_ID + timestamp
+
+      // 2. Save image to local storage
+      final savedImagePath = await _saveImageToLocalStorage(File(image.path));
+
+      // 3. Generate unique vehicle ID
+      final vehicleId = 'VH-${DateTime.now().millisecondsSinceEpoch % 100000}';
+
+      // 4. Generate QR Data
       final qrData = jsonEncode({
-        'file_id': fileId,
-        'timestamp': DateTime.now().millisecondsSinceEpoch,
-        'vehicle_id': 'VH-${DateTime.now().millisecondsSinceEpoch % 10000}',
+        'vehicle_id': vehicleId,
+        'entry_time': DateTime.now().millisecondsSinceEpoch,
+        'type': 'entry',
       });
-      
+
+      // 5. Save to database
+      final dbId = await dbHelper.insertVehicle(
+        photoPath: savedImagePath,
+        vehicleId: vehicleId,
+        qrData: qrData,
+      );
+
       setState(() {
-        _fileId = fileId;
+        _vehicleId = dbId;
         _qrData = qrData;
       });
-      
-      // 4. Show success and QR
-      _showQRDialog(qrData);
-      
+
+      // 6. Show success and QR
+      _showQRDialog(qrData, vehicleId);
     } catch (e) {
-      print('❌ Capture/upload error: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: ${e.toString()}')),
-      );
+      print('❌ Capture/save error: $e');
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));
     } finally {
-      setState(() => _isUploading = false);
+      setState(() => _isProcessing = false);
     }
   }
 
-  void _showQRDialog(String qrData) {
+  void _showQRDialog(String qrData, String vehicleId) {
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title:  Row(
+        title: Row(
           children: [
             Icon(Icons.qr_code, color: Colors.green),
             SizedBox(width: 10),
-            Text('QR Code អតិថិជន',style: TextStyles.siemreap(context),),
+            Text('QR Code អតិថិជន', style: TextStyles.siemreap(context)),
           ],
         ),
         content: SingleChildScrollView(
@@ -174,26 +186,40 @@ class _EntryScreenState extends State<EntryScreen> {
                 ),
               ),
               const SizedBox(height: 15),
-               Text(
+              Text(
                 'ផ្តល់ QR នេះដល់អតិថិជនសម្រាប់ការផ្ទៀងផ្ទាត់ការចាកចេញ',
                 textAlign: TextAlign.center,
-                style: TextStyles.siemreap(context,fontSize: 16,color: TheColors.gray),
+                style: TextStyles.siemreap(
+                  context,
+                  fontSize: 16,
+                  color: TheColors.gray,
+                ),
               ),
               const SizedBox(height: 10),
               Card(
                 color: TheColors.warningColor,
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.info, size: 16),
-                      const SizedBox(width: 5),
-                      Expanded(
-                        child: Text(
-                          'File ID: ${_fileId!.substring(0, 15)}...',
-                          style: const TextStyle(fontSize: 12),
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      Row(
+                        children: [
+                          Icon(Icons.info, size: 16),
+                          SizedBox(width: 5),
+                          Text(
+                            'Vehicle ID: $vehicleId',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 5),
+                      Text(
+                        'Time: ${DateTime.now().toString().substring(11, 19)}',
+                        style: TextStyle(fontSize: 12),
                       ),
                     ],
                   ),
@@ -206,16 +232,14 @@ class _EntryScreenState extends State<EntryScreen> {
           TextButton.icon(
             onPressed: () {
               Navigator.pop(context);
-              // Optionally, print the QR
               _printQRInstructions();
             },
-            icon: const Icon(Icons.print),
-            label:  Text('បោះពុម្ព'),
+            icon: Icon(Icons.print),
+            label: Text('បោះពុម្ព', style: TextStyles.siemreap(context)),
           ),
           ElevatedButton(
-            
             onPressed: () => Navigator.pop(context),
-            child:  Text('យល់ព្រម',style: TextStyles.siemreap(context),),
+            child: Text('យល់ព្រម', style: TextStyles.siemreap(context)),
           ),
         ],
       ),
@@ -253,16 +277,16 @@ class _EntryScreenState extends State<EntryScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const CircularProgressIndicator(color: Colors.white),
-              const SizedBox(height: 20),
-              const Text(
+              CircularProgressIndicator(color: Colors.white),
+              SizedBox(height: 20),
+              Text(
                 'Initializing Camera...',
                 style: TextStyle(color: Colors.white),
               ),
               if (_retryCount > 0)
                 Text(
                   'Retry $_retryCount/$_maxRetries',
-                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  style: TextStyle(color: Colors.grey, fontSize: 12),
                 ),
             ],
           ),
@@ -271,12 +295,10 @@ class _EntryScreenState extends State<EntryScreen> {
     }
 
     return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.5,
+      height: MediaQuery.of(context).size.height * 0.4,
       child: Stack(
         children: [
           CameraPreview(_cameraController!),
-          
-          // License plate overlay guide
           Center(
             child: Container(
               width: 300,
@@ -289,10 +311,14 @@ class _EntryScreenState extends State<EntryScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.car_rental, color: TheColors.red, size: 40),
-                   SizedBox(height: 10),
-                   Text(
+                  SizedBox(height: 10),
+                  Text(
                     'តម្រឹមផ្លាកលេខ',
-                    style: TextStyles.siemreap(context,fontSize: 16,color: TheColors.red),
+                    style: TextStyles.siemreap(
+                      context,
+                      fontSize: 16,
+                      color: TheColors.red,
+                    ),
                   ),
                 ],
               ),
@@ -306,46 +332,48 @@ class _EntryScreenState extends State<EntryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // appBar: AppBar(
-      //   title: const Text('Entry - License Plate Scan'),
-      //   actions: [
-      //     IconButton(
-      //       icon: const Icon(Icons.refresh),
-      //       onPressed: _initializeCamera,
-      //       tooltip: 'Restart Camera',
-      //     ),
-      //   ],
-      // ),
-      appBar: CustomAppBar(title: "ថតស្លាកលេខ"),
+      appBar: CustomAppBar(title: "ចុះឈ្មោះចូល"),
       body: Column(
         children: [
           // Camera Preview
-          Expanded(
-            child: _buildCameraPreview(),
-          ),
-          
+          Expanded(child: _buildCameraPreview()),
+
           // Controls
           Padding(
             padding: const EdgeInsets.all(20.0),
             child: Column(
               children: [
+                SizedBox(height: 20),
+
                 // Capture Button
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    onPressed: _isUploading || !_isCameraInitialized
+                    onPressed: _isProcessing || !_isCameraInitialized
                         ? null
-                        : _captureAndUpload,
-                    icon: _isUploading
-                        ? const SizedBox(
+                        : _captureAndSave,
+                    icon: _isProcessing
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.camera_alt),
-                    label: _isUploading
-                        ?  Text('កំពុងអាប់ឡូតទៅកាន់ Server...',style: TextStyles.siemreap(context,color: TheColors.bgColor),)
-                        :  Text('ចាប់យកផ្លាកលេខ',style: TextStyles.siemreap(context,color: TheColors.bgColor),),
+                        : Icon(Icons.camera_alt),
+                    label: _isProcessing
+                        ? Text(
+                            'កំពុងរក្សាទុក...',
+                            style: TextStyles.siemreap(
+                              context,
+                              color: TheColors.bgColor,
+                            ),
+                          )
+                        : Text(
+                            'ចុះឈ្មោះចូល',
+                            style: TextStyles.siemreap(
+                              context,
+                              color: TheColors.bgColor,
+                            ),
+                          ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: TheColors.errorColor,
                       padding: const EdgeInsets.symmetric(vertical: 18),
@@ -355,9 +383,9 @@ class _EntryScreenState extends State<EntryScreen> {
                     ),
                   ),
                 ),
-                
-                const SizedBox(height: 20),
-                
+
+                SizedBox(height: 20),
+
                 // QR Display (if exists)
                 if (_qrData != null) ...[
                   Card(
@@ -366,32 +394,29 @@ class _EntryScreenState extends State<EntryScreen> {
                       padding: const EdgeInsets.all(12.0),
                       child: Column(
                         children: [
-                          const Row(
+                          Row(
                             children: [
                               Icon(Icons.check_circle, color: Colors.green),
                               SizedBox(width: 8),
                               Text(
-                                'Last Scan QR',
+                                'ការចុះឈ្មោះចុងក្រោយ',
                                 style: TextStyle(fontWeight: FontWeight.bold),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 10),
+                          SizedBox(height: 10),
                           Container(
-                            padding: const EdgeInsets.all(10),
+                            padding: EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               border: Border.all(color: Colors.grey[300]!),
                               borderRadius: BorderRadius.circular(5),
                             ),
-                            child: QrImageView(
-                              data: _qrData!,
-                              size: 120,
-                            ),
+                            child: QrImageView(data: _qrData!, size: 120),
                           ),
-                          const SizedBox(height: 10),
+                          SizedBox(height: 10),
                           Text(
-                            'Time: ${DateTime.now().toString().substring(11, 19)}',
-                            style: const TextStyle(fontSize: 12, color: Colors.grey),
+                            'ពេលវេលា: ${DateTime.now().toString().substring(11, 19)}',
+                            style: TextStyle(fontSize: 12, color: Colors.grey),
                           ),
                         ],
                       ),

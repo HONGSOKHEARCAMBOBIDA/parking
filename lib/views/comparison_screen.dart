@@ -1,23 +1,17 @@
 import 'dart:io';
-
-import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_11/core/theme/constants/the_colors.dart';
 import 'package:flutter_application_11/core/theme/custom_theme/text_styles.dart';
 import 'package:flutter_application_11/shared/widgets/app_bar.dart';
-import 'package:get/get.dart';
-import 'package:qr_flutter/qr_flutter.dart';
-import '../controllers/ticket_controller.dart';
 
-// lib/screens/comparison_screen.dart
 class ComparisonScreen extends StatefulWidget {
-  final String telegramImageUrl;
-  final Map<String, dynamic> qrData;
-  
+  final Map<String, dynamic> vehicleData;
+  final File exitImage;
+
   const ComparisonScreen({
     super.key,
-    required this.telegramImageUrl,
-    required this.qrData,
+    required this.vehicleData,
+    required this.exitImage,
   });
 
   @override
@@ -25,104 +19,216 @@ class ComparisonScreen extends StatefulWidget {
 }
 
 class _ComparisonScreenState extends State<ComparisonScreen> {
-  CameraController? _cameraController;
-  XFile? _currentImage;
+  bool _isVerified = false;
 
-  Future<void> _captureCurrentPlate() async {
-    final cameras = await availableCameras();
-    _cameraController = CameraController(
-      cameras.first,
-      ResolutionPreset.medium,
-    );
-    await _cameraController!.initialize();
-    
-    final image = await _cameraController!.takePicture();
-    setState(() => _currentImage = image);
-  }
-
-  Widget _buildComparisonView() {
-    return Row(
-      children: [
-        // Stored Image from Telegram
-        Expanded(
-          child: Column(
-            children: [
-              const Text('Stored Image (Entry)'),
-              const SizedBox(height: 10),
-              Container(
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.green, width: 3),
+  Widget _buildImageComparison() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'រូបភាពចូល',
+                  style: TextStyles.siemreap(
+                    context,
+                    fontweight: FontWeight.bold,
+                  ),
                 ),
-                child: Image.network(
-                  widget.telegramImageUrl,
-                  fit: BoxFit.cover,
-                  height: 200,
+                Text(
+                  'រូបភាពចេញ',
+                  style: TextStyles.siemreap(
+                    context,
+                    fontweight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Text('Time: ${_formatTimestamp(widget.qrData['timestamp'])}'),
-            ],
-          ),
+              ],
+            ),
+            SizedBox(height: 10),
+            Row(
+              children: [
+                // Entry Image
+                Expanded(
+                  child: Container(
+                    height: 200,
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: _isVerified ? Colors.green : Colors.blue,
+                        width: 3,
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: widget.vehicleData['photo_path'] != null
+                        ? Image.file(
+                            File(widget.vehicleData['photo_path']),
+                            fit: BoxFit.cover,
+                          )
+                        : Center(child: Icon(Icons.car_rental, size: 60)),
+                  ),
+                ),
+                SizedBox(width: 20),
+                // Exit Image
+                Expanded(
+                  child: Container(
+                    height: 200,
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: _isVerified ? Colors.green : Colors.red,
+                        width: 3,
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Image.file(widget.exitImage, fit: BoxFit.cover),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'ពេលចូល: ${_formatTime(widget.vehicleData['entry_time'])}',
+                  style: TextStyle(fontSize: 12),
+                ),
+                Text(
+                  'ពេលចេញ: ${_formatTime(DateTime.now().millisecondsSinceEpoch)}',
+                  style: TextStyle(fontSize: 12),
+                ),
+              ],
+            ),
+          ],
         ),
-    
-      ],
+      ),
     );
   }
 
-  String _formatTimestamp(int timestamp) {
+  Widget _buildVehicleInfo() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'ព័ត៌មានយានយន្ត',
+              style: TextStyles.siemreap(
+                context,
+                fontSize: 18,
+                fontweight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 10),
+            _buildInfoRow(
+              'ស្លាកលេខ:',
+              widget.vehicleData['plate_number'] ?? 'N/A',
+            ),
+            _buildInfoRow('លេខសម្គាល់:', widget.vehicleData['vehicle_id']),
+            _buildInfoRow(
+              'ពេលចូល:',
+              _formatTime(widget.vehicleData['entry_time']),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: Row(
+        children: [
+          Text(
+            label,
+            style: TextStyles.siemreap(context, fontweight: FontWeight.bold),
+          ),
+          SizedBox(width: 10),
+          Text(value, style: TextStyles.siemreap(context)),
+        ],
+      ),
+    );
+  }
+
+  String _formatTime(int timestamp) {
     final date = DateTime.fromMillisecondsSinceEpoch(timestamp);
-    return '${date.hour}:${date.minute}';
+    return '${date.hour}:${date.minute}:${date.second}';
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(title: "ការប្រៀបធៀបស្លាកលេខ"),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(20.0),
         child: Column(
           children: [
-            // Comparison View
-            _buildComparisonView(),
-            
-            const SizedBox(height: 30),
-            
+            // Image Comparison
+            _buildImageComparison(),
+
+            SizedBox(height: 20),
+
+            // Vehicle Info
+            _buildVehicleInfo(),
+
+            SizedBox(height: 30),
+
             // Verification Controls
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   children: [
-                     Text(
+                    Text(
                       'ផ្ទៀងផ្ទាត់',
-                      style: TextStyles.siemreap(fontSize: 18, fontweight: FontWeight.bold,context),
+                      style: TextStyles.siemreap(
+                        context,
+                        fontSize: 18,
+                        fontweight: FontWeight.bold,
+                      ),
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         ElevatedButton.icon(
                           onPressed: () {
+                            setState(() => _isVerified = false);
                             Navigator.pop(context);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Vehicle REJECTED!')),
+                              const SnackBar(
+                                content: Text('Vehicle REJECTED!'),
+                                backgroundColor: Colors.red,
+                              ),
                             );
                           },
-                          icon: const Icon(Icons.close),
-                          label:  Text('បដិសេដ',style: TextStyles.siemreap(context),),
+                          icon: Icon(Icons.close),
+                          label: Text(
+                            'បដិសេដ',
+                            style: TextStyles.siemreap(context),
+                          ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: TheColors.red,
                           ),
                         ),
                         ElevatedButton.icon(
                           onPressed: () {
+                            setState(() => _isVerified = true);
                             Navigator.pop(context);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Vehicle APPROVED!')),
+                              const SnackBar(
+                                content: Text('Vehicle APPROVED!'),
+                                backgroundColor: Colors.green,
+                              ),
                             );
                           },
-                          icon: const Icon(Icons.check),
-                          label:  Text('អាចចេញបាន',style: TextStyles.siemreap(context),),
+                          icon: Icon(Icons.check),
+                          label: Text(
+                            'អាចចេញបាន',
+                            style: TextStyles.siemreap(context),
+                          ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.green,
                           ),

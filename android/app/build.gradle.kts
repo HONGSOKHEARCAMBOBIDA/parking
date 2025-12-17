@@ -22,7 +22,7 @@ android {
     defaultConfig {
         applicationId = "com.example.flutter_application_11"
 
-        minSdk = 23   // ✅ REQUIRED for mobile_scanner
+        minSdk = flutter.minSdkVersion   // ✅ REQUIRED for mobile_scanner
         targetSdk = flutter.targetSdkVersion
 
         versionCode = flutter.versionCode

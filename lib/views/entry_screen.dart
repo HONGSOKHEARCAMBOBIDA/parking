@@ -185,7 +185,7 @@ class _EntryScreenState extends State<EntryScreen> {
               ),
               const SizedBox(height: 15),
               Text(
-                'ផ្តល់ QR នេះដល់អតិថិជនសម្រាប់ការផ្ទៀងផ្ទាត់ការចាកចេញ',
+                'ផ្តល់ QR Code នេះដល់អតិថិជនសម្រាប់ការផ្ទៀងផ្ទាត់ការចាកចេញ',
                 textAlign: TextAlign.center,
                 style: TextStyles.siemreap(
                   context,

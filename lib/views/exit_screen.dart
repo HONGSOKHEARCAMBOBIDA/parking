@@ -254,7 +254,7 @@ class _ExitScreenState extends State<ExitScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: "ស្កេន QR ចេញ"),
+      appBar: CustomAppBar(title: "ស្កេន QR Code ចេញ"),
       body: Column(
         children: [
           // QR Scanner
@@ -303,7 +303,7 @@ class _ExitScreenState extends State<ExitScreen> {
                   _buildVehicleInfoCard()
                 else
                   Text(
-                    'ស្កេន QR កូដអតិថិជន',
+                    'ស្កេន QR Code អតិថិជន',
                     style: TextStyles.siemreap(
                       context,
                       fontSize: 16,

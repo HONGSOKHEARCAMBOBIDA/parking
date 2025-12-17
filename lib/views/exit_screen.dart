@@ -6,12 +6,13 @@ import 'package:flutter_application_11/core/theme/custom_theme/text_styles.dart'
 import 'package:flutter_application_11/shared/widgets/app_bar.dart';
 import 'package:flutter_application_11/utils/sqlite_utils.dart';
 import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:camera/camera.dart';
 
 class ExitScreen extends StatefulWidget {
+  const ExitScreen({super.key});
+
   @override
   State<ExitScreen> createState() => _ExitScreenState();
 }
@@ -19,9 +20,7 @@ class ExitScreen extends StatefulWidget {
 class _ExitScreenState extends State<ExitScreen> {
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
   QRViewController? qrController;
-  CameraController? _cameraController;
   bool _isScanning = true;
-  String? _scannedData;
   Map<String, dynamic>? _vehicleData;
   bool _isProcessing = false;
   final DBHelper dbHelper = DBHelper();
@@ -41,7 +40,6 @@ class _ExitScreenState extends State<ExitScreen> {
     controller.scannedDataStream.listen((scanData) {
       if (_isScanning && scanData.code != null) {
         setState(() {
-          _scannedData = scanData.code;
           _isScanning = false;
         });
         _processQRCode(scanData.code!);
@@ -79,7 +77,6 @@ class _ExitScreenState extends State<ExitScreen> {
       // Show confirmation dialog
       _showVehicleInfoDialog(vehicle);
     } catch (e) {
-      print('Error processing QR: $e');
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('QR Code មិនត្រឹមត្រូវ')));
@@ -106,12 +103,12 @@ class _ExitScreenState extends State<ExitScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildInfoRow('ស្លាកលេខ:', vehicle['plate_number'] ?? 'N/A'),
               _buildInfoRow('លេខសម្គាល់:', vehicle['vehicle_id']),
               _buildInfoRow('ពេលចូល:', _formatTime(vehicle['entry_time'])),
               SizedBox(height: 20),
               if (vehicle['photo_path'] != null)
                 Container(
+                  width: double.infinity,
                   height: 150,
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.grey),
@@ -129,18 +126,25 @@ class _ExitScreenState extends State<ExitScreen> {
           ),
         ),
         actions: [
-          TextButton(
+          ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
               _resetScanner();
             },
+            style: ButtonStyle(
+              backgroundColor: WidgetStateProperty.all(Colors.red),
+            ),
             child: Text('បោះបង់', style: TextStyles.siemreap(context)),
           ),
+
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
               _processExit(vehicle);
             },
+            style: ButtonStyle(
+              backgroundColor: WidgetStateProperty.all(TheColors.errorColor),
+            ),
             child: Text('បញ្ជាក់ចេញ', style: TextStyles.siemreap(context)),
           ),
         ],
@@ -227,7 +231,6 @@ class _ExitScreenState extends State<ExitScreen> {
   void _resetScanner() {
     setState(() {
       _isScanning = true;
-      _scannedData = null;
       _vehicleData = null;
     });
     qrController?.resumeCamera();
@@ -240,7 +243,6 @@ class _ExitScreenState extends State<ExitScreen> {
 
   @override
   void dispose() {
-    qrController?.dispose();
     super.dispose();
   }
 
@@ -296,7 +298,7 @@ class _ExitScreenState extends State<ExitScreen> {
                   _buildVehicleInfoCard()
                 else
                   Text(
-                    'ស្កេន QR កូដពីអតិថិជន',
+                    'ស្កេន QR កូដអតិថិជន',
                     style: TextStyles.siemreap(
                       context,
                       fontSize: 16,
@@ -304,30 +306,56 @@ class _ExitScreenState extends State<ExitScreen> {
                     ),
                   ),
 
-                SizedBox(height: 20),
-
-                // Control Buttons
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    ElevatedButton.icon(
-                      onPressed: _resetScanner,
-                      icon: Icon(Icons.refresh),
-                      label: Text('ស្កេនម្តងទៀត'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: TheColors.warningColor,
-                      ),
-                    ),
-                    if (_vehicleData != null && !_isProcessing)
-                      ElevatedButton.icon(
-                        onPressed: () => _processExit(_vehicleData!),
-                        icon: Icon(Icons.exit_to_app),
-                        label: Text('បញ្ជាក់ចេញ'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
+                Padding(
+                  padding: const EdgeInsets.all(20.0),
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: _resetScanner,
+                          icon: Icon(Icons.refresh),
+                          label: Text(
+                            'ស្កេនម្តងទៀត',
+                            style: TextStyles.siemreap(
+                              context,
+                              color: TheColors.bgColor,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: TheColors.errorColor,
+                            padding: const EdgeInsets.symmetric(vertical: 18),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
                         ),
                       ),
-                  ],
+
+                      if (_vehicleData != null && !_isProcessing)
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: () => _processExit(_vehicleData!),
+                            icon: Icon(Icons.exit_to_app),
+                            label: Text(
+                              'បញ្ជាក់ចេញ',
+                              style: TextStyles.siemreap(
+                                context,
+                                color: TheColors.bgColor,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.green,
+                              padding: const EdgeInsets.symmetric(vertical: 18),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ],
             ),

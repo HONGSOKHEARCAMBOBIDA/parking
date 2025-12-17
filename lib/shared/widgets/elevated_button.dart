@@ -14,7 +14,7 @@ class CustomElevatedButton extends StatelessWidget {
   final IconData? icon;
 
   const CustomElevatedButton({
-    Key? key,
+    super.key,
     required this.text,
     this.onPressed,
     this.backgroundColor = TheColors.errorColor,
@@ -24,7 +24,7 @@ class CustomElevatedButton extends StatelessWidget {
     this.width = double.infinity,
     this.height = 50.0,
     this.icon,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

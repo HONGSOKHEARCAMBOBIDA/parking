@@ -11,6 +11,8 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:path_provider/path_provider.dart';
 
 class EntryScreen extends StatefulWidget {
+  const EntryScreen({super.key});
+
   @override
   State<EntryScreen> createState() => _EntryScreenState();
 }
@@ -18,11 +20,10 @@ class EntryScreen extends StatefulWidget {
 class _EntryScreenState extends State<EntryScreen> {
   CameraController? _cameraController;
   List<CameraDescription>? _cameras;
-  int? _vehicleId;
   String? _qrData;
   bool _isProcessing = false;
   bool _isCameraInitialized = false;
-  int _maxRetries = 3;
+  final int _maxRetries = 3;
   int _retryCount = 0;
   final DBHelper dbHelper = DBHelper();
 
@@ -39,10 +40,12 @@ class _EntryScreenState extends State<EntryScreen> {
       final cameraStatus = await Permission.camera.status;
       if (!cameraStatus.isGranted) {
         final requested = await Permission.camera.request();
+
         if (!requested.isGranted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Camera permission is required')),
           );
+
           return;
         }
       }
@@ -69,10 +72,7 @@ class _EntryScreenState extends State<EntryScreen> {
       setState(() {
         _isCameraInitialized = true;
       });
-
-      print('✅ Camera initialized successfully');
     } catch (e) {
-      print('❌ Camera initialization error: $e');
       _retryCamera();
     }
   }
@@ -80,7 +80,7 @@ class _EntryScreenState extends State<EntryScreen> {
   void _retryCamera() {
     if (_retryCount < _maxRetries) {
       _retryCount++;
-      print('🔄 Retrying camera initialization ($_retryCount/$_maxRetries)');
+
       Future.delayed(const Duration(seconds: 1), () {
         _initializeCamera();
       });
@@ -134,21 +134,19 @@ class _EntryScreenState extends State<EntryScreen> {
       });
 
       // 5. Save to database
-      final dbId = await dbHelper.insertVehicle(
+      await dbHelper.insertVehicle(
         photoPath: savedImagePath,
         vehicleId: vehicleId,
         qrData: qrData,
       );
 
       setState(() {
-        _vehicleId = dbId;
         _qrData = qrData;
       });
 
       // 6. Show success and QR
       _showQRDialog(qrData, vehicleId);
     } catch (e) {
-      print('❌ Capture/save error: $e');
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));
@@ -209,9 +207,10 @@ class _EntryScreenState extends State<EntryScreen> {
                           SizedBox(width: 5),
                           Text(
                             'Vehicle ID: $vehicleId',
-                            style: TextStyle(
+                            style: TextStyles.siemreap(
+                              context,
                               fontSize: 14,
-                              fontWeight: FontWeight.bold,
+                              fontweight: FontWeight.bold,
                             ),
                           ),
                         ],
@@ -219,7 +218,11 @@ class _EntryScreenState extends State<EntryScreen> {
                       SizedBox(height: 5),
                       Text(
                         'Time: ${DateTime.now().toString().substring(11, 19)}',
-                        style: TextStyle(fontSize: 12),
+                        style: TextStyles.siemreap(
+                          context,
+                          fontSize: 14,
+                          fontweight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -281,12 +284,20 @@ class _EntryScreenState extends State<EntryScreen> {
               SizedBox(height: 20),
               Text(
                 'Initializing Camera...',
-                style: TextStyle(color: Colors.white),
+                style: TextStyles.siemreap(
+                  context,
+                  color: Colors.grey,
+                  fontSize: 12,
+                ),
               ),
               if (_retryCount > 0)
                 Text(
                   'Retry $_retryCount/$_maxRetries',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
+                  style: TextStyles.siemreap(
+                    context,
+                    color: Colors.grey,
+                    fontSize: 12,
+                  ),
                 ),
             ],
           ),
@@ -298,7 +309,12 @@ class _EntryScreenState extends State<EntryScreen> {
       height: MediaQuery.of(context).size.height * 0.4,
       child: Stack(
         children: [
-          CameraPreview(_cameraController!),
+          SizedBox(
+            width: double.infinity,
+            height: MediaQuery.of(context).size.height * 0.7,
+            child: CameraPreview(_cameraController!),
+          ),
+
           Center(
             child: Container(
               width: 300,
@@ -332,97 +348,128 @@ class _EntryScreenState extends State<EntryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: "ចុះឈ្មោះចូល"),
+      appBar: CustomAppBar(title: "ថតរូបយានយន្ត​ចូល​​"),
       body: Column(
         children: [
           // Camera Preview
-          Expanded(child: _buildCameraPreview()),
+          Expanded(flex: 3, child: _buildCameraPreview()),
 
           // Controls
-          Padding(
-            padding: const EdgeInsets.all(20.0),
+          Container(
+            padding: const EdgeInsets.all(20),
+            color: TheColors.bgColor,
             child: Column(
               children: [
-                SizedBox(height: 20),
-
-                // Capture Button
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: _isProcessing || !_isCameraInitialized
-                        ? null
-                        : _captureAndSave,
-                    icon: _isProcessing
-                        ? SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Icon(Icons.camera_alt),
-                    label: _isProcessing
-                        ? Text(
-                            'កំពុងរក្សាទុក...',
-                            style: TextStyles.siemreap(
-                              context,
-                              color: TheColors.bgColor,
-                            ),
-                          )
-                        : Text(
-                            'ចុះឈ្មោះចូល',
-                            style: TextStyles.siemreap(
-                              context,
-                              color: TheColors.bgColor,
-                            ),
-                          ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: TheColors.errorColor,
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
+                Text(
+                  'ថតរូបយានយន្តអតិថិជន​',
+                  style: TextStyles.siemreap(
+                    context,
+                    fontSize: 16,
+                    color: TheColors.gray,
                   ),
                 ),
 
-                SizedBox(height: 20),
-
-                // QR Display (if exists)
-                if (_qrData != null) ...[
-                  Card(
-                    elevation: 3,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.check_circle, color: Colors.green),
-                              SizedBox(width: 8),
-                              Text(
-                                'ការចុះឈ្មោះចុងក្រោយ',
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 10),
-                          Container(
-                            padding: EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: Colors.grey[300]!),
-                              borderRadius: BorderRadius.circular(5),
+                Padding(
+                  padding: const EdgeInsets.all(20.0),
+                  child: Column(
+                    children: [
+                      // Capture Button
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: _isProcessing || !_isCameraInitialized
+                              ? null
+                              : _captureAndSave,
+                          icon: _isProcessing
+                              ? SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Icon(Icons.camera_alt),
+                          label: _isProcessing
+                              ? Text(
+                                  'កំពុងរក្សាទុក...',
+                                  style: TextStyles.siemreap(
+                                    context,
+                                    color: TheColors.bgColor,
+                                  ),
+                                )
+                              : Text(
+                                  'ថតរូប',
+                                  style: TextStyles.siemreap(
+                                    context,
+                                    color: TheColors.bgColor,
+                                  ),
+                                ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: TheColors.errorColor,
+                            padding: const EdgeInsets.symmetric(vertical: 18),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                            child: QrImageView(data: _qrData!, size: 120),
                           ),
-                          SizedBox(height: 10),
-                          Text(
-                            'ពេលវេលា: ${DateTime.now().toString().substring(11, 19)}',
-                            style: TextStyle(fontSize: 12, color: Colors.grey),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+
+                      // QR Display (if exists)
+                      if (_qrData != null) ...[
+                        SizedBox(height: 20),
+
+                        Card(
+                          elevation: 3,
+                          child: Padding(
+                            padding: const EdgeInsets.all(12.0),
+                            child: Column(
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.check_circle,
+                                      color: Colors.green,
+                                    ),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      'QR Code ចុងក្រោយ​​',
+                                      style: TextStyles.siemreap(
+                                        context,
+                                        fontweight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
+                                SizedBox(height: 10),
+
+                                Container(
+                                  padding: EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: Colors.grey[300]!,
+                                    ),
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  child: QrImageView(data: _qrData!, size: 120),
+                                ),
+                                SizedBox(height: 10),
+                                Text(
+                                  'ពេលវេលា: ${DateTime.now().toString().substring(11, 19)}',
+                                  style: TextStyles.siemreap(
+                                    context,
+                                    fontSize: 12,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                ],
+                ),
               ],
             ),
           ),

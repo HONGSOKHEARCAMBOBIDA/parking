@@ -37,31 +37,23 @@ class TelegramService {
   // Get image URL from FILE_ID
   static Future<String> getImageUrlFromFileId(String fileId) async {
     try {
-      print('📥 Fetching image for File ID: $fileId');
-
       // First get file path
       final filePathUrl = Uri.parse(
         'https://api.telegram.org/bot$_botToken/getFile?file_id=$fileId',
       );
 
-      print('🔗 GET: $filePathUrl');
       final response = await http.get(filePathUrl);
       final jsonData = jsonDecode(response.body);
-
-      print('📡 File info response: $jsonData');
 
       if (jsonData['ok'] == true) {
         final filePath = jsonData['result']['file_path'];
         final imageUrl =
             'https://api.telegram.org/file/bot$_botToken/$filePath';
-        print('✅ Image URL: $imageUrl');
         return imageUrl;
       } else {
-        print('❌ Failed to get file path: ${jsonData['description']}');
         throw Exception('Failed to get image URL: ${jsonData['description']}');
       }
     } catch (e) {
-      print('❌ Get image failed: $e');
       rethrow;
     }
   }
@@ -70,24 +62,16 @@ class TelegramService {
   static Future<bool> testBotConnection() async {
     try {
       final testUrl = Uri.parse('https://api.telegram.org/bot$_botToken/getMe');
-      print('🧪 Testing bot connection...');
-      print('🔗 URL: $testUrl');
 
       final response = await http.get(testUrl);
       final jsonData = jsonDecode(response.body);
 
-      print('📡 Bot test response: $jsonData');
-
       if (jsonData['ok'] == true) {
-        final botName = jsonData['result']['username'];
-        print('✅ Bot connection successful! Bot: @$botName');
         return true;
       } else {
-        print('❌ Bot test failed: ${jsonData['description']}');
         return false;
       }
     } catch (e) {
-      print('❌ Bot test error: $e');
       return false;
     }
   }

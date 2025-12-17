@@ -8,6 +8,8 @@ import 'package:flutter_application_11/utils/sqlite_utils.dart';
 import 'package:intl/intl.dart';
 
 class HistoryScreen extends StatefulWidget {
+  const HistoryScreen({super.key});
+
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
 }
@@ -72,7 +74,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         trailing: Chip(
           label: Text(
             vehicle['status'] == 'entered' ? 'កំពុងនៅ' : 'បានចេញ',
-            style: TextStyles.siemreap(context),
+            style: TextStyles.siemreap(context, color: Colors.white),
           ),
           backgroundColor: _getStatusColor(vehicle['status']),
         ),
@@ -193,24 +195,24 @@ class _HistoryScreenState extends State<HistoryScreen> {
             padding: EdgeInsets.all(12),
             color: TheColors.bgColor,
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 FilterChip(
-                  label: Text('ទាំងអស់'),
+                  label: Text('ទាំងអស់', style: TextStyles.siemreap(context)),
                   selected: _filter == 'all',
                   onSelected: (_) {
                     setState(() => _filter = 'all');
                   },
                 ),
                 FilterChip(
-                  label: Text('កំពុងនៅ'),
+                  label: Text('កំពុងនៅ', style: TextStyles.siemreap(context)),
                   selected: _filter == 'entered',
                   onSelected: (_) {
                     setState(() => _filter = 'entered');
                   },
                 ),
                 FilterChip(
-                  label: Text('បានចេញ'),
+                  label: Text('បានចេញ', style: TextStyles.siemreap(context)),
                   selected: _filter == 'exited',
                   onSelected: (_) {
                     setState(() => _filter = 'exited');
@@ -281,8 +283,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _loadHistory,
-        child: Icon(Icons.refresh),
         tooltip: 'Refresh',
+        child: Icon(Icons.refresh),
       ),
     );
   }

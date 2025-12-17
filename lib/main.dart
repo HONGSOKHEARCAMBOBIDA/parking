@@ -6,10 +6,10 @@ import 'package:flutter_application_11/shared/widgets/elevated_button.dart';
 import 'package:flutter_application_11/views/history.dart';
 import 'views/entry_screen.dart';
 import 'views/exit_screen.dart';
-import 'package:get/get.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+
   runApp(const VehicleSecurityApp());
 }
 
@@ -63,7 +63,9 @@ class HomeScreen extends StatelessWidget {
                       size: 80,
                       color: TheColors.warningColor,
                     ),
+
                     const SizedBox(height: 20),
+
                     Text(
                       'ប្រព័ន្ធសុវត្ថិភាពយានយន្ត',
                       style: TextStyles.siemreap(
@@ -81,6 +83,7 @@ class HomeScreen extends StatelessWidget {
                         fontweight: FontWeight.normal,
                       ),
                     ),
+
                     const SizedBox(height: 40),
 
                     // Entry Button

@@ -91,11 +91,19 @@ class _ComparisonScreenState extends State<ComparisonScreen> {
               children: [
                 Text(
                   'ពេលចូល: ${_formatTime(widget.vehicleData['entry_time'])}',
-                  style: TextStyle(fontSize: 12),
+                  style: TextStyles.siemreap(
+                    context,
+                    fontweight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
                 ),
                 Text(
                   'ពេលចេញ: ${_formatTime(DateTime.now().millisecondsSinceEpoch)}',
-                  style: TextStyle(fontSize: 12),
+                  style: TextStyles.siemreap(
+                    context,
+                    fontweight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),

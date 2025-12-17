@@ -224,7 +224,7 @@ class _EntryScreenState extends State<EntryScreen> {
                           const SizedBox(width: 20),
                           const SizedBox(width: 5),
                           Text(
-                            'Time: ${DateTime.now().toString().substring(11, 19)}',
+                            'ម៉ោងចូល​: ${DateTime.now().toString().substring(11, 19)}',
                             style: TextStyles.siemreap(
                               context,
                               fontSize: 14,

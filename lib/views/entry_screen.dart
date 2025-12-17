@@ -189,7 +189,7 @@ class _EntryScreenState extends State<EntryScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyles.siemreap(
                   context,
-                  fontSize: 16,
+                  fontSize: 4,
                   color: TheColors.gray,
                 ),
               ),
@@ -203,10 +203,13 @@ class _EntryScreenState extends State<EntryScreen> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.info, size: 16),
-                          SizedBox(width: 5),
+                          SizedBox(
+                            width: 20,
+                            child: Icon(Icons.info, size: 16),
+                          ),
+                          const SizedBox(width: 5),
                           Text(
-                            'Vehicle ID: $vehicleId',
+                            'លេខសម្គាល់: $vehicleId',
                             style: TextStyles.siemreap(
                               context,
                               fontSize: 14,
@@ -215,14 +218,20 @@ class _EntryScreenState extends State<EntryScreen> {
                           ),
                         ],
                       ),
-                      SizedBox(height: 5),
-                      Text(
-                        'Time: ${DateTime.now().toString().substring(11, 19)}',
-                        style: TextStyles.siemreap(
-                          context,
-                          fontSize: 14,
-                          fontweight: FontWeight.bold,
-                        ),
+                      const SizedBox(height: 5),
+                      Row(
+                        children: [
+                          const SizedBox(width: 20),
+                          const SizedBox(width: 5),
+                          Text(
+                            'Time: ${DateTime.now().toString().substring(11, 19)}',
+                            style: TextStyles.siemreap(
+                              context,
+                              fontSize: 14,
+                              fontweight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -232,14 +241,14 @@ class _EntryScreenState extends State<EntryScreen> {
           ),
         ),
         actions: [
-          TextButton.icon(
-            onPressed: () {
-              Navigator.pop(context);
-              _printQRInstructions();
-            },
-            icon: Icon(Icons.print),
-            label: Text('បោះពុម្ព', style: TextStyles.siemreap(context)),
-          ),
+          // TextButton.icon(
+          //   onPressed: () {
+          //     Navigator.pop(context);
+          //     _printQRInstructions();
+          //   },
+          //   icon: Icon(Icons.print),
+          //   label: Text('បោះពុម្ព', style: TextStyles.siemreap(context)),
+          // ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context),
             child: Text('យល់ព្រម', style: TextStyles.siemreap(context)),
@@ -249,14 +258,14 @@ class _EntryScreenState extends State<EntryScreen> {
     );
   }
 
-  void _printQRInstructions() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Save or print this QR code for the customer'),
-        duration: Duration(seconds: 2),
-      ),
-    );
-  }
+  // void _printQRInstructions() {
+  //   ScaffoldMessenger.of(context).showSnackBar(
+  //     const SnackBar(
+  //       content: Text('Save or print this QR code for the customer'),
+  //       duration: Duration(seconds: 2),
+  //     ),
+  //   );
+  // }
 
   void _releaseCamera() {
     if (_cameraController != null) {

@@ -44,29 +44,29 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return Card(
       margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
       child: ListTile(
-        leading: Container(
-          width: 50,
-          height: 50,
-          decoration: BoxDecoration(
-            color: _getStatusColor(vehicle['status']),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(_getStatusIcon(vehicle['status']), color: Colors.white),
-        ),
+        // leading: Container(
+        //   width: 50,
+        //   height: 50,
+        //   decoration: BoxDecoration(
+        //     color: _getStatusColor(vehicle['status']),
+        //     borderRadius: BorderRadius.circular(8),
+        //   ),
+        //   child: Icon(_getStatusIcon(vehicle['status']), color: Colors.white),
+        // ),
         title: Text(
-          'Vehicle ID: ${vehicle['vehicle_id']}',
+          'លេខសម្គាល់: ${vehicle['vehicle_id']}',
           style: TextStyles.siemreap(context, fontweight: FontWeight.bold),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'ចូល: ${_formatDateTime(vehicle['entry_time'])}',
+              'ម៉ោងចូល: ${_formatDateTime(vehicle['entry_time'])}',
               style: TextStyles.siemreap(context),
             ),
             if (vehicle['exit_time'] != null)
               Text(
-                'ចេញ: ${_formatDateTime(vehicle['exit_time'])}',
+                'ម៉ោង​ចេញ: ${_formatDateTime(vehicle['exit_time'])}',
                 style: TextStyles.siemreap(context),
               ),
           ],
@@ -96,45 +96,47 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
-  IconData _getStatusIcon(String status) {
-    switch (status) {
-      case 'entered':
-        return Icons.login;
-      case 'exited':
-        return Icons.logout;
-      default:
-        return Icons.car_repair;
-    }
-  }
+  // IconData _getStatusIcon(String status) {
+  //   switch (status) {
+  //     case 'entered':
+  //       return Icons.login;
+  //     case 'exited':
+  //       return Icons.logout;
+  //     default:
+  //       return Icons.car_repair;
+  //   }
+  // }
 
   void _showVehicleDetails(Map<String, dynamic> vehicle) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('ព័ត៌មានលម្អិត', style: TextStyles.siemreap(context)),
+        title: Row(
+          children: [
+            Icon(Icons.details, color: Colors.green),
+            SizedBox(width: 10),
+            Text('ព័ត៌មានលម្អិត', style: TextStyles.siemreap(context)),
+          ],
+        ),
         content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildDetailRow('ស្លាកលេខ:', vehicle['plate_number'] ?? 'N/A'),
               _buildDetailRow('លេខសម្គាល់:', vehicle['vehicle_id']),
               _buildDetailRow(
-                'ស្ថានភាព:',
-                vehicle['status'] == 'entered' ? 'កំពុងនៅ' : 'បានចេញ',
-              ),
-              _buildDetailRow(
-                'ពេលចូល:',
+                'ម៉ោង​ចូល:',
                 _formatDateTime(vehicle['entry_time']),
               ),
               if (vehicle['exit_time'] != null)
                 _buildDetailRow(
-                  'ពេលចេញ:',
+                  'ម៉ោង​ចេញ:',
                   _formatDateTime(vehicle['exit_time']),
                 ),
               SizedBox(height: 20),
               if (vehicle['photo_path'] != null)
                 Container(
+                  width: double.infinity,
                   height: 150,
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.grey),
@@ -152,7 +154,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
         ),
         actions: [
-          TextButton(
+          ElevatedButton(
             onPressed: () => Navigator.pop(context),
             child: Text('បិទ', style: TextStyles.siemreap(context)),
           ),
@@ -231,7 +233,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   _buildStatCard(
-                    'សរុប',
+                    'ទាំងអស់',
                     _vehicles.length.toString(),
                     Icons.directions_car,
                   ),

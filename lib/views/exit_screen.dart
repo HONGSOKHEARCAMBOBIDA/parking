@@ -93,7 +93,7 @@ class _ExitScreenState extends State<ExitScreen> {
       builder: (context) => AlertDialog(
         title: Row(
           children: [
-            Icon(Icons.car_repair, color: Colors.blue),
+            Icon(Icons.car_repair, color: Colors.green),
             SizedBox(width: 10),
             Text('ព័ត៌មានយានយន្ត', style: TextStyles.siemreap(context)),
           ],
@@ -104,8 +104,10 @@ class _ExitScreenState extends State<ExitScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildInfoRow('លេខសម្គាល់:', vehicle['vehicle_id']),
-              _buildInfoRow('ពេលចូល:', _formatTime(vehicle['entry_time'])),
+              _buildInfoRow('ម៉ោងចូល​:', _formatTime(vehicle['entry_time'])),
+
               SizedBox(height: 20),
+
               if (vehicle['photo_path'] != null)
                 Container(
                   width: double.infinity,
@@ -134,7 +136,10 @@ class _ExitScreenState extends State<ExitScreen> {
             style: ButtonStyle(
               backgroundColor: WidgetStateProperty.all(Colors.red),
             ),
-            child: Text('បោះបង់', style: TextStyles.siemreap(context)),
+            child: Text(
+              'បោះបង់',
+              style: TextStyles.siemreap(context, color: Colors.white),
+            ),
           ),
 
           ElevatedButton(
@@ -145,7 +150,10 @@ class _ExitScreenState extends State<ExitScreen> {
             style: ButtonStyle(
               backgroundColor: WidgetStateProperty.all(TheColors.errorColor),
             ),
-            child: Text('បញ្ជាក់ចេញ', style: TextStyles.siemreap(context)),
+            child: Text(
+              'បញ្ជាក់ចេញ',
+              style: TextStyles.siemreap(context, color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -196,7 +204,6 @@ class _ExitScreenState extends State<ExitScreen> {
 
       _resetScanner();
     } catch (e) {
-      print('Error processing exit: $e');
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('មានបញ្ហាក្នុងការចេញ')));
@@ -331,29 +338,6 @@ class _ExitScreenState extends State<ExitScreen> {
                           ),
                         ),
                       ),
-
-                      if (_vehicleData != null && !_isProcessing)
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton.icon(
-                            onPressed: () => _processExit(_vehicleData!),
-                            icon: Icon(Icons.exit_to_app),
-                            label: Text(
-                              'បញ្ជាក់ចេញ',
-                              style: TextStyles.siemreap(
-                                context,
-                                color: TheColors.bgColor,
-                              ),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.green,
-                              padding: const EdgeInsets.symmetric(vertical: 18),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                          ),
-                        ),
                     ],
                   ),
                 ),

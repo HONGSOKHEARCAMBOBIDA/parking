@@ -140,7 +140,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   height: 150,
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.grey),
-                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Image.file(
                     File(vehicle['photo_path']),

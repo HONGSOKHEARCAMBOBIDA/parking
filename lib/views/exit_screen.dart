@@ -105,9 +105,7 @@ class _ExitScreenState extends State<ExitScreen> {
             children: [
               _buildInfoRow('លេខសម្គាល់:', vehicle['vehicle_id']),
               _buildInfoRow('ម៉ោងចូល​:', _formatTime(vehicle['entry_time'])),
-
               SizedBox(height: 20),
-
               if (vehicle['photo_path'] != null)
                 Container(
                   width: double.infinity,

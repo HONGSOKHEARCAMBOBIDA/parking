@@ -69,7 +69,6 @@ class _ComparisonScreenState extends State<ComparisonScreen> {
                   ),
                 ),
                 SizedBox(width: 20),
-                // Exit Image
                 Expanded(
                   child: Container(
                     height: 200,
@@ -173,17 +172,10 @@ class _ComparisonScreenState extends State<ComparisonScreen> {
         padding: const EdgeInsets.all(20.0),
         child: Column(
           children: [
-            // Image Comparison
             _buildImageComparison(),
-
             SizedBox(height: 20),
-
-            // Vehicle Info
             _buildVehicleInfo(),
-
             SizedBox(height: 30),
-
-            // Verification Controls
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16.0),

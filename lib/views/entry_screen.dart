@@ -382,7 +382,6 @@ class _EntryScreenState extends State<EntryScreen> {
                   padding: const EdgeInsets.all(20.0),
                   child: Column(
                     children: [
-                      // Capture Button
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(

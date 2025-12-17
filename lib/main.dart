@@ -63,9 +63,7 @@ class HomeScreen extends StatelessWidget {
                       size: 80,
                       color: TheColors.warningColor,
                     ),
-
                     const SizedBox(height: 20),
-
                     Text(
                       'ប្រព័ន្ធសុវត្ថិភាពយានយន្ត',
                       style: TextStyles.siemreap(
@@ -83,10 +81,7 @@ class HomeScreen extends StatelessWidget {
                         fontweight: FontWeight.normal,
                       ),
                     ),
-
                     const SizedBox(height: 40),
-
-                    // Entry Button
                     Padding(
                       padding: const EdgeInsets.only(left: 20, right: 20),
                       child: CustomElevatedButton(
@@ -99,10 +94,7 @@ class HomeScreen extends StatelessWidget {
                         },
                       ),
                     ),
-
                     const SizedBox(height: 20),
-
-                    // Exit Button
                     Padding(
                       padding: const EdgeInsets.only(left: 20, right: 20),
                       child: CustomElevatedButton(
@@ -115,10 +107,7 @@ class HomeScreen extends StatelessWidget {
                         },
                       ),
                     ),
-
                     const SizedBox(height: 20),
-
-                    // History Button
                     Padding(
                       padding: const EdgeInsets.only(left: 20, right: 20),
                       child: CustomElevatedButton(

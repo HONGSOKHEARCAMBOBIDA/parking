@@ -43,7 +43,12 @@ class _EntryScreenState extends State<EntryScreen> {
 
         if (!requested.isGranted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Camera permission is required')),
+            SnackBar(
+              content: Text(
+                'Camera permission is required',
+                style: TextStyles.siemreap(context),
+              ),
+            ),
           );
 
           return;
@@ -147,9 +152,14 @@ class _EntryScreenState extends State<EntryScreen> {
       // 6. Show success and QR
       _showQRDialog(qrData, vehicleId);
     } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Error: ${e.toString()}',
+            style: TextStyles.siemreap(context),
+          ),
+        ),
+      );
     } finally {
       setState(() => _isProcessing = false);
     }

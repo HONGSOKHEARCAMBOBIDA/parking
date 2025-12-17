@@ -63,9 +63,14 @@ class _ExitScreenState extends State<ExitScreen> {
       );
 
       if (vehicle.isEmpty) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('រកមិនឃើញទិន្នន័យយានយន្ត')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'រកមិនឃើញទិន្នន័យយានយន្ត',
+              style: TextStyles.siemreap(context),
+            ),
+          ),
+        );
         _resetScanner();
         return;
       }
@@ -77,9 +82,14 @@ class _ExitScreenState extends State<ExitScreen> {
       // Show confirmation dialog
       _showVehicleInfoDialog(vehicle);
     } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('QR Code មិនត្រឹមត្រូវ')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'QR Code មិនត្រឹមត្រូវ',
+            style: TextStyles.siemreap(context),
+          ),
+        ),
+      );
       _resetScanner();
     } finally {
       setState(() => _isProcessing = false);
@@ -195,16 +205,25 @@ class _ExitScreenState extends State<ExitScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('យានយន្តបានចេញដោយជោគជ័យ'),
+          content: Text(
+            'យានយន្តបានចេញដោយជោគជ័យ',
+            style: TextStyles.siemreap(context),
+          ),
           backgroundColor: Colors.green,
         ),
       );
 
       _resetScanner();
     } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('មានបញ្ហាក្នុងការចេញ')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'មានបញ្ហាក្នុងការចេញ',
+            style: TextStyles.siemreap(context),
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
     } finally {
       setState(() => _isProcessing = false);
     }
